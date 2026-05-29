@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>運動家的風度 — 互動教材</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans TC', '微軟正黑體', sans-serif;
+    background: #f0f4ff;
+    color: #333;
+    font-size: 18px;
+    line-height: 1.8;
+  }
+  header {
+    background: linear-gradient(135deg, #4a90d9, #7b5ea7);
+    color: white;
+    text-align: center;
+    padding: 30px 20px;
+  }
+  header h1 { font-size: 2em; margin-bottom: 8px; }
+  header p { font-size: 1em; opacity: 0.9; }
+
+  /* 進度列 */
+  #progress-bar-wrap {
+    background: #dde4f5;
+    height: 12px;
+    border-radius: 6px;
+    margin: 20px auto;
+    max-width: 600px;
+    overflow: hidden;
+  }
+  #progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #4a90d9, #7b5ea7);
+    transition: width 0.5s;
+    border-radius: 6px;
+  }
+  #progress-label {
+    text-align: center;
+    font-size: 0.85em;
+    color: #666;
+    margin-bottom: 10px;
+  }
+
+  /* 區塊導覽 */
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    padding: 18px;
+    background: white;
+    border-bottom: 2px solid #e0e7ff;
+  }
+  nav button {
+    background: #e8eeff;
+    border: 2px solid #c5d0f5;
+    border-radius: 20px;
+    padding: 8px 18px;
+    cursor: pointer;
+    font-size: 0.95em;
+    transition: all 0.2s;
+  }
+  nav button:hover, nav button.active {
+    background: #4a90d9;
+    color: white;
+    border-color: #4a90d9;
+  }
+
+  /* 內容區 */
+  .section { display: none; padding: 24px 16px; max-width: 760px; margin: 0 auto; }
+  .section.active { display: block; }
+
+  .card {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  .card h2 {
+    color: #4a90d9;
+    margin-bottom: 14px;
+    font-size: 1.3em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* 課文閱讀 */
+  .text-block {
+    background: #fafbff;
+    border-left: 5px solid #7b5ea7;
+    padding: 16px;
+    border-radius: 8px;
+    font-size: 1em;
+    line-height: 2;
+    margin-bottom: 12px;
+  }
+  .highlight { background: #fff3cd; padding: 2px 6px; border-radius: 4px; font-weight: bold; }
+
+  /* 詞卡 */
+  .vocab-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+  }
+  .vocab-card {
+    border: 2px solid #c5d0f5;
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    background: #f8f9ff;
+  }
+  .vocab-card:hover { border-color: #4a90d9; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(74,144,217,0.2); }
+  .vocab-card .word { font-size: 1.4em; font-weight: bold; color: #4a90d9; margin-bottom: 8px; }
+  .vocab-card .meaning { font-size: 0.9em; color: #555; display: none; }
+  .vocab-card .example { font-size: 0.85em; color: #888; margin-top: 6px; display: none; }
+  .vocab-card .hint { font-size: 0.8em; color: #aaa; }
+  .vocab-card.flipped .meaning { display: block; }
+  .vocab-card.flipped .example { display: block; }
+  .vocab-card.flipped .hint { display: none; }
+
+  /* 心智圖 */
+  .mindmap {
+    background: #f8f9ff;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+  }
+  .mindmap-center {
+    display: inline-block;
+    background: linear-gradient(135deg, #4a90d9, #7b5ea7);
+    color: white;
+    padding: 14px 24px;
+    border-radius: 30px;
+    font-size: 1.2em;
+    font-weight: bold;
+    margin-bottom: 24px;
+  }
+  .mindmap-branches {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .branch {
+    border: 3px solid #4a90d9;
+    border-radius: 12px;
+    padding: 14px;
+    background: white;
+  }
+  .branch-title {
+    font-weight: bold;
+    color: #4a90d9;
+    font-size: 1.05em;
+    margin-bottom: 8px;
+  }
+  .branch ul { padding-left: 18px; }
+  .branch li { font-size: 0.92em; color: #555; margin-bottom: 4px; }
+
+  /* 測驗 */
+  .quiz-question {
+    background: #f8f9ff;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 18px;
+    border: 2px solid #e0e7ff;
+  }
+  .quiz-question p { font-weight: bold; margin-bottom: 12px; color: #333; }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .option-btn {
+    background: white;
+    border: 2px solid #c5d0f5;
+    border-radius: 10px;
+    padding: 12px 16px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 0.95em;
+    transition: all 0.2s;
+  }
+  .option-btn:hover { border-color: #4a90d9; background: #eef3ff; }
+  .option-btn.correct { background: #d4edda; border-color: #28a745; color: #155724; }
+  .option-btn.wrong { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+  .option-btn.disabled { pointer-events: none; }
+  .feedback {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 0.9em;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct { background: #d4edda; color: #155724; }
+  .feedback.wrong { background: #fff3cd; color: #856404; }
+
+  /* 填空 */
+  .fill-blank {
+    background: #f8f9ff;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+    border: 2px solid #e0e7ff;
+  }
+  .fill-blank p { margin-bottom: 10px; }
+  .blank-input {
+    border: 2px solid #c5d0f5;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 1em;
+    width: 120px;
+    margin: 0 6px;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .blank-input:focus { border-color: #4a90d9; }
+  .blank-input.correct { border-color: #28a745; background: #d4edda; }
+  .blank-input.wrong { border-color: #dc3545; background: #f8d7da; }
+  .word-bank {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .word-chip {
+    background: #e8eeff;
+    border: 2px solid #c5d0f5;
+    border-radius: 20px;
+    padding: 6px 16px;
+    cursor: pointer;
+    font-size: 0.95em;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .word-chip:hover { background: #4a90d9; color: white; border-color: #4a90d9; }
+  .word-chip.used { opacity: 0.4; pointer-events: none; }
+
+  /* 故事判斷 */
+  .story-card {
+    border: 2px solid #e0e7ff;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+    background: #fafbff;
+  }
+  .story-card .story-text { margin-bottom: 14px; font-size: 0.95em; }
+  .story-choices { display: flex; flex-direction: column; gap: 8px; }
+  .story-btn {
+    background: white;
+    border: 2px solid #c5d0f5;
+    border-radius: 10px;
+    padding: 12px 16px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 0.92em;
+    transition: all 0.2s;
+  }
+  .story-btn:hover { border-color: #4a90d9; }
+  .story-btn.correct { background: #d4edda; border-color: #28a745; }
+  .story-btn.wrong { background: #f8d7da; border-color: #dc3545; }
+  .story-btn.disabled { pointer-events: none; }
+
+  /* 按鈕 */
+  .btn {
+    display: inline-block;
+    padding: 12px 28px;
+    border-radius: 25px;
+    border: none;
+    cursor: pointer;
+    font-size: 1em;
+    font-weight: bold;
+    transition: all 0.2s;
+    margin: 6px;
+  }
+  .btn-primary { background: linear-gradient(135deg, #4a90d9, #7b5ea7); color: white; }
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-success { background: #28a745; color: white; }
+  .btn-outline { background: white; color: #4a90d9; border: 2px solid #4a90d9; }
+  .btn-outline:hover { background: #4a90d9; color: white; }
+
+  /* 結果 */
+  .result-box {
+    text-align: center;
+    padding: 30px;
+    background: linear-gradient(135deg, #f0f4ff, #f5f0ff);
+    border-radius: 16px;
+  }
+  .score-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4a90d9, #7b5ea7);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 2em;
+    font-weight: bold;
+  }
+  .score-circle span { font-size: 0.4em; margin-top: -4px; }
+
+  /* 勳章 */
+  .badge {
+    display: inline-block;
+    background: #fff3cd;
+    border: 2px solid #ffc107;
+    border-radius: 12px;
+    padding: 10px 20px;
+    margin: 8px;
+    font-size: 0.9em;
+    color: #856404;
+  }
+
+  /* 響應式 */
+  @media (max-width: 500px) {
+    .mindmap-branches { grid-template-columns: 1fr; }
+    header h1 { font-size: 1.5em; }
+    body { font-size: 16px; }
+  }
+
+  /* 動畫 */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .section.active { animation: fadeIn 0.3s ease; }
+  @keyframes bounce { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+  .bounce { animation: bounce 0.4s ease; }
+
+  .nav-arrows {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  .section-indicator {
+    font-size: 0.9em;
+    color: #666;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏅 運動家的風度</h1>
+  <p>國中國文 • 互動學習教材</p>
+</header>
+
+<div id="progress-bar-wrap" style="max-width:760px;margin:20px auto 0;">
+  <div id="progress-bar"></div>
+</div>
+<p id="progress-label">學習進度：第 1 / 5 關</p>
+
+<nav id="main-nav">
+  <button onclick="showSection(0)" class="active">📖 課文</button>
+  <button onclick="showSection(1)">📚 生字詞</button>
+  <button onclick="showSection(2)">🗺️ 重點整理</button>
+  <button onclick="showSection(3)">✏️ 填空練習</button>
+  <button onclick="showSection(4)">🧠 故事測驗</button>
+</nav>
+
+<!-- ===== 第0關：課文 ===== -->
+<div class="section active" id="sec-0">
+  <div style="max-width:760px;margin:0 auto;padding:24px 16px;">
+    <div class="card">
+      <h2>📖 課文閱讀</h2>
+      <p style="color:#888;font-size:0.85em;margin-bottom:16px;">點一下<span class="highlight">黃色字</span>可以看說明</p>
+
+      <div class="text-block">
+        提倡運動的人，以為運動可以增加個人民族體力的健康。是的，<span class="highlight" title="健康的身體，是努力一生成功的基礎">健康的體力，是一生努力成功的基礎</span>；大家體力不發展，民族的生命力也就衰落下去。
+      </div>
+      <div class="text-block">
+        古代希臘人以為「<span class="highlight" title="意思：身體好，心也會好">健全的心靈，寓於健全的身體</span>。」這也是深刻的理論。身體不健康，心靈容易生病態。
+      </div>
+      <div class="text-block">
+        這些都是對的，但是運動的精義，還不只此。它更有<strong>道德的意義</strong>，這意義就是在運動場上養成人生的正大態度、政治的光明修養，以陶鑄優良的民族性。這就是我所謂「<span class="highlight" title="這是本課的主題！">運動家的風度</span>」。
+      </div>
+      <div class="text-block">
+        養成運動家的風度，首先要認識「<span class="highlight" title="君子也要競爭，但要公平、有禮">君子之爭</span>」。運動是要守著一定的規律，在萬目睽睽的監視之下，從公開競爭而求得勝利的；所以一切不光明的態度、<span class="highlight" title="暗中傷害對方">暗箭傷人</span>的舉動都當排斥。犯規的行動，雖然可因此得勝，然而這是有風度的運動家所引為恥辱而不屑採取的。
+      </div>
+      <div class="text-block">
+        有風度的運動家，要有<span class="highlight" title="輸了也能接受，不怪別人">服輸的精神</span>。「君子不怨天，不尤人。」按照正道做，輸了有何怨尤。我輸了只怪我自己不行；等我充實改進以後，下次再來。人家勝了，是他本事好，我只有佩服他：罵他不但是無聊，而且是無恥。
+      </div>
+      <div class="text-block">
+        有風度的運動家，不但有服輸的精神，而且更有<span class="highlight" title="不管輸贏，都保持平靜的心">超越勝敗的心胸</span>。「<span class="highlight" title="贏了當然高興，輸了也能接受">勝固欣然，敗亦可喜</span>。」正是重要的運動精神之一；否則就要變成「悻悻然」的小人了！
+      </div>
+      <div class="text-block">
+        有風度的運動家是「<span class="highlight" title="說到做到，做事有始有終">言必信，行必果</span>」的人。賽跑落後，無希望得獎，還要努力跑到的人，乃是有<strong>毅力</strong>的人。
+      </div>
+    </div>
+    <div style="text-align:center;">
+      <button class="btn btn-primary" onclick="showSection(1)">下一關：生字詞 ➜</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 第1關：生字詞 ===== -->
+<div class="section" id="sec-1">
+  <div style="max-width:760px;margin:0 auto;padding:24px 16px;">
+    <div class="card">
+      <h2>📚 生字詞卡</h2>
+      <p style="color:#888;font-size:0.85em;margin-bottom:16px;">點一下詞卡，看意思和例句 👇</p>
+      <div class="vocab-grid" id="vocab-grid"></div>
+    </div>
+    <div style="text-align:center;margin-top:16px;">
+      <button class="btn btn-outline" onclick="showSection(0)">← 回課文</button>
+      <button class="btn btn-primary" onclick="showSection(2)">下一關：重點整理 ➜</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 第2關：重點整理 ===== -->
+<div class="section" id="sec-2">
+  <div style="max-width:760px;margin:0 auto;padding:24px 16px;">
+    <div class="card">
+      <h2>🗺️ 課文重點</h2>
+      <div class="mindmap">
+        <div class="mindmap-center">🏅 運動家的風度</div>
+        <div class="mindmap-branches">
+          <div class="branch">
+            <div class="branch-title">⚖️ 公平競爭</div>
+            <ul>
+              <li>遵守規則</li>
+              <li>不暗箭傷人</li>
+              <li>犯規得勝也是恥辱</li>
+            </ul>
+          </div>
+          <div class="branch">
+            <div class="branch-title">🤝 服輸精神</div>
+            <ul>
+              <li>不怨天、不尤人</li>
+              <li>佩服對手</li>
+              <li>檢討自己、再努力</li>
+            </ul>
+          </div>
+          <div class="branch">
+            <div class="branch-title">😌 超越勝敗</div>
+            <ul>
+              <li>勝固欣然，敗亦可喜</li>
+              <li>重視參與和精神</li>
+              <li>不執著於輸贏</li>
+            </ul>
+          </div>
+          <div class="branch">
+            <div class="branch-title">💪 貫徹始終</div>
+            <ul>
+              <li>言必信，行必果</li>
+              <li>不半途而廢</li>
+              <li>跑完全程才是毅力</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📊 運動三層意義</h2>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="background:#e3f2fd;border-radius:10px;padding:14px;border-left:5px solid #2196f3;">
+          <strong>第一層</strong>：運動 → 身體健康 💪
+        </div>
+        <div style="background:#e8f5e9;border-radius:10px;padding:14px;border-left:5px solid #4caf50;">
+          <strong>第二層</strong>：身體好 → 心靈也健康 🧠
+        </div>
+        <div style="background:#f3e5f5;border-radius:10px;padding:14px;border-left:5px solid #9c27b0;">
+          <strong>第三層（最重要）</strong>：運動 → 培養品德和人格 ⭐
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:16px;">
+      <button class="btn btn-outline" onclick="showSection(1)">← 回生字詞</button>
+      <button class="btn btn-primary" onclick="showSection(3)">下一關：填空練習 ➜</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 第3關：填空 ===== -->
+<div class="section" id="sec-3">
+  <div style="max-width:760px;margin:0 auto;padding:24px 16px;">
+    <div class="card">
+      <h2>✏️ 填空練習</h2>
+      <p style="color:#888;font-size:0.85em;margin-bottom:16px;">點下方詞語，填入空格中</p>
+
+      <div style="background:#fff3cd;border-radius:10px;padding:14px;margin-bottom:16px;">
+        <strong>詞語庫：</strong>
+        <div class="word-bank" id="word-bank"></div>
+      </div>
+
+      <div id="fill-questions"></div>
+
+      <div style="text-align:center;margin-top:16px;">
+        <button class="btn btn-primary" onclick="checkFillBlanks()">✅ 對答案</button>
+        <button class="btn btn-outline" onclick="resetFill()">🔄 重新作答</button>
+      </div>
+      <div id="fill-result" style="margin-top:16px;display:none;"></div>
+    </div>
+
+    <div style="text-align:center;margin-top:8px;">
+      <button class="btn btn-outline" onclick="showSection(2)">← 回重點整理</button>
+      <button class="btn btn-primary" onclick="showSection(4)">下一關：故事測驗 ➜</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 第4關：故事測驗 ===== -->
+<div class="section" id="sec-4">
+  <div style="max-width:760px;margin:0 auto;padding:24px 16px;">
+    <div class="card">
+      <h2>🧠 故事測驗</h2>
+      <p style="color:#888;font-size:0.85em;margin-bottom:16px;">選出「有運動家風度」的做法</p>
+      <div id="story-questions"></div>
+      <div style="text-align:center;margin-top:16px;">
+        <button class="btn btn-primary" onclick="showFinalResult()">🏆 看總成績</button>
+      </div>
+    </div>
+
+    <div id="final-result" style="display:none;" class="card">
+      <div class="result-box">
+        <div class="score-circle" id="score-display">
+          0<span>分</span>
+        </div>
+        <h3 id="result-title" style="margin-bottom:12px;"></h3>
+        <p id="result-msg" style="color:#666;margin-bottom:16px;"></p>
+        <div id="result-badges"></div>
+        <br>
+        <button class="btn btn-primary" onclick="restartAll()">🔄 重新挑戰</button>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:8px;">
+      <button class="btn btn-outline" onclick="showSection(3)">← 回填空練習</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ 資料 ============
+const vocab = [
+  { word: '風度', meaning: '一個人的氣質和態度', example: '他輸了比賽還向對手鼓掌，很有風度。' },
+  { word: '犯規', meaning: '不遵守規則', example: '足球賽中用手觸球是犯規。' },
+  { word: '服輸', meaning: '輸了以後心服口服', example: '比賽輸了，他大方握手，願意服輸。' },
+  { word: '怨天尤人', meaning: '輸了就怪別人、怪環境', example: '考試沒考好，不能怨天尤人，要檢討自己。' },
+  { word: '貫徹始終', meaning: '從頭到尾堅持做完', example: '跑步很累，但他貫徹始終，跑到終點。' },
+  { word: '暗箭傷人', meaning: '暗中用不正當方法害別人', example: '運動場上不能暗箭傷人，要光明競爭。' },
+  { word: '毅力', meaning: '堅持下去的意志力', example: '要完成馬拉松，需要很大的毅力。' },
+  { word: '言必信行必果', meaning: '說到做到，做事有始有終', example: '他言必信行必果，答應的事一定完成。' },
+];
+
+const fillData = [
+  { sentence: '健康的___是成功的基礎。', answer: '身體', hint: '' },
+  { sentence: '有風度的運動家要遵守___。', answer: '規則', hint: '' },
+  { sentence: '輸了不怨別人，這是___的精神。', answer: '服輸', hint: '' },
+  { sentence: '做事要___，不能中途放棄。', answer: '貫徹始終', hint: '' },
+  { sentence: '「勝固欣然，___亦可喜」是重要的運動精神。', answer: '敗', hint: '' },
+];
+const fillWords = ['身體', '規則', '服輸', '貫徹始終', '敗', '犯規', '風度'];
+
+const stories = [
+  {
+    title: '故事一：籃球賽',
+    text: '小明打籃球輸了，他應該怎麼做？',
+    choices: [
+      { text: '大聲罵裁判不公平', correct: false, reason: '怨天尤人不是運動家的風度喔！' },
+      { text: '去和對手握手說「你打得很好」', correct: true, reason: '正確！有風度的人懂得佩服對手。' },
+      { text: '說「下次一定要報仇」', correct: false, reason: '帶著仇恨不是運動家的心態喔！' },
+    ]
+  },
+  {
+    title: '故事二：跑步比賽',
+    text: '小華跑到一半，知道自己不可能得名次了，他應該？',
+    choices: [
+      { text: '直接走到終點，不跑了', correct: false, reason: '言必信行必果，既然報名就要跑完！' },
+      { text: '坐在路邊休息，等比賽結束', correct: false, reason: '半途而廢不是運動家的精神喔！' },
+      { text: '繼續努力跑完全程', correct: true, reason: '正確！堅持跑完才有毅力和風度。' },
+    ]
+  },
+  {
+    title: '故事三：桌球比賽',
+    text: '小美發現對手沒注意，可以偷偷犯規，她應該？',
+    choices: [
+      { text: '趁機犯規，反正沒人看到', correct: false, reason: '犯規得勝，有風度的人引以為恥！' },
+      { text: '選擇遵守規則，不犯規', correct: true, reason: '正確！光明競爭才是運動家的做法。' },
+      { text: '問旁邊朋友要不要犯規', correct: false, reason: '這樣也不對，自己要有正確的判斷！' },
+    ]
+  },
+  {
+    title: '故事四：演講比賽',
+    text: '小豪演講得了第二名，輸給同班同學，他應該？',
+    choices: [
+      { text: '覺得評審眼光差，忿忿不平', correct: false, reason: '怨天尤人不是好態度喔！' },
+      { text: '恭喜同學，並想想自己哪裡可以進步', correct: true, reason: '正確！服輸並自我反省才有風度。' },
+      { text: '不去參加頒獎典禮，直接回家', correct: false, reason: '這樣不夠有禮貌，也不夠有風度。' },
+    ]
+  },
+];
+
+// ============ 狀態 ============
+let currentSection = 0;
+const totalSections = 5;
+let storyScore = 0;
+let storyAnswered = 0;
+let selectedFillWord = null;
+let fillAnswers = Array(fillData.length).fill('');
+
+// ============ 初始化 ============
+function initVocab() {
+  const grid = document.getElementById('vocab-grid');
+  grid.innerHTML = vocab.map((v, i) => `
+    <div class="vocab-card" onclick="flipCard(${i})" id="vc-${i}">
+      <div class="word">${v.word}</div>
+      <div class="meaning">${v.meaning}</div>
+      <div class="example">📝 ${v.example}</div>
+      <div class="hint">👆 點我看意思</div>
+    </div>
+  `).join('');
+}
+
+function flipCard(i) {
+  const card = document.getElementById('vc-' + i);
+  card.classList.toggle('flipped');
+}
+
+function initFill() {
+  const bank = document.getElementById('word-bank');
+  bank.innerHTML = fillWords.map((w, i) => `
+    <span class="word-chip" id="chip-${i}" onclick="selectWord('${w}', ${i})">${w}</span>
+  `).join('');
+
+  const qDiv = document.getElementById('fill-questions');
+  qDiv.innerHTML = fillData.map((q, i) => {
+    const parts = q.sentence.split('___');
+    return `
+      <div class="fill-blank" id="fq-${i}">
+        <p>
+          ${parts[0]}<input class="blank-input" id="blank-${i}" readonly placeholder="點詞語填入" onclick="setFocused(${i})">${parts[1] || ''}
+        </p>
+      </div>
+    `;
+  }).join('');
+
+  fillAnswers = Array(fillData.length).fill('');
+  selectedFillWord = null;
+  document.getElementById('fill-result').style.display = 'none';
+}
+
+let focusedBlank = null;
+function setFocused(i) {
+  focusedBlank = i;
+  document.querySelectorAll('.blank-input').forEach(el => el.style.borderColor = '#c5d0f5');
+  document.getElementById('blank-' + i).style.borderColor = '#4a90d9';
+}
+
+function selectWord(word, chipIdx) {
+  if (focusedBlank === null) {
+    alert('請先點一下要填入的空格！');
+    return;
+  }
+  const input = document.getElementById('blank-' + focusedBlank);
+  const oldVal = input.value;
+  // unmark old chip
+  if (oldVal) {
+    const oldIdx = fillWords.indexOf(oldVal);
+    if (oldIdx !== -1) {
+      const oldChipEls = document.querySelectorAll('.word-chip');
+      oldChipEls.forEach(c => { if (c.textContent === oldVal) c.classList.remove('used'); });
+    }
+  }
+  input.value = word;
+  input.classList.remove('correct', 'wrong');
+  fillAnswers[focusedBlank] = word;
+  document.getElementById('chip-' + chipIdx).classList.add('used');
+}
+
+function checkFillBlanks() {
+  let correct = 0;
+  fillData.forEach((q, i) => {
+    const input = document.getElementById('blank-' + i);
+    if (input.value === q.answer) {
+      input.classList.add('correct');
+      input.classList.remove('wrong');
+      correct++;
+    } else {
+      input.classList.add('wrong');
+      input.classList.remove('correct');
+    }
+  });
+  const res = document.getElementById('fill-result');
+  res.style.display = 'block';
+  if (correct === fillData.length) {
+    res.innerHTML = `<div style="background:#d4edda;border-radius:10px;padding:14px;color:#155724;text-align:center;font-size:1.1em;">🎉 全對！太厲害了！得 ${correct}/${fillData.length} 分</div>`;
+  } else {
+    res.innerHTML = `<div style="background:#fff3cd;border-radius:10px;padding:14px;color:#856404;text-align:center;">答對 ${correct}/${fillData.length} 題，錯誤的格子用紅色標示，再試一次！</div>`;
+  }
+}
+
+function resetFill() {
+  initFill();
+  focusedBlank = null;
+}
+
+function initStories() {
+  storyScore = 0;
+  storyAnswered = 0;
+  const div = document.getElementById('story-questions');
+  div.innerHTML = stories.map((s, si) => `
+    <div class="story-card" id="story-${si}">
+      <strong>${s.title}</strong>
+      <div class="story-text">${s.text}</div>
+      <div class="story-choices">
+        ${s.choices.map((c, ci) => `
+          <button class="story-btn" id="sbtn-${si}-${ci}" onclick="answerStory(${si}, ${ci})">
+            ${['A', 'B', 'C'][ci]}. ${c.text}
+          </button>
+        `).join('')}
+      </div>
+      <div class="feedback" id="sfb-${si}"></div>
+    </div>
+  `).join('');
+  document.getElementById('final-result').style.display = 'none';
+}
+
+function answerStory(si, ci) {
+  const story = stories[si];
+  const chosen = story.choices[ci];
+  // disable all buttons for this story
+  story.choices.forEach((_, i) => {
+    document.getElementById(`sbtn-${si}-${i}`).classList.add('disabled');
+  });
+  const btn = document.getElementById(`sbtn-${si}-${ci}`);
+  const fb = document.getElementById(`sfb-${si}`);
+  if (chosen.correct) {
+    btn.classList.add('correct');
+    fb.textContent = '✅ ' + chosen.reason;
+    fb.className = 'feedback show correct';
+    storyScore++;
+  } else {
+    btn.classList.add('wrong');
+    // show correct answer
+    story.choices.forEach((c, i) => {
+      if (c.correct) document.getElementById(`sbtn-${si}-${i}`).classList.add('correct');
+    });
+    fb.textContent = '❌ ' + chosen.reason;
+    fb.className = 'feedback show wrong';
+  }
+  storyAnswered++;
+}
+
+function showFinalResult() {
+  const total = stories.length;
+  const fillCorrect = fillData.filter((q, i) => {
+    const el = document.getElementById('blank-' + i);
+    return el && el.value === q.answer;
+  }).length;
+
+  const allScore = storyScore + fillCorrect;
+  const allTotal = total + fillData.length;
+  const pct = Math.round(allScore / allTotal * 100);
+
+  document.getElementById('score-display').innerHTML = `${pct}<span>分</span>`;
+  let title, msg;
+  if (pct >= 90) { title = '🏆 運動家冠軍！'; msg = '太棒了！你完全掌握了運動家的風度！'; }
+  else if (pct >= 70) { title = '🥈 很有風度！'; msg = '做得不錯！再複習一下，你可以更好！'; }
+  else { title = '💪 繼續加油！'; msg = '沒關係，回去看看課文和重點，再試一次！'; }
+
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-msg').textContent = msg;
+
+  const badges = [];
+  if (storyScore === total) badges.push('🎯 故事全對');
+  if (fillCorrect === fillData.length) badges.push('✏️ 填空全對');
+  if (pct >= 90) badges.push('⭐ 優秀運動家');
+  document.getElementById('result-badges').innerHTML = badges.map(b => `<span class="badge">${b}</span>`).join('');
+
+  document.getElementById('final-result').style.display = 'block';
+  document.getElementById('final-result').scrollIntoView({ behavior: 'smooth' });
+}
+
+function restartAll() {
+  initFill();
+  initStories();
+  focusedBlank = null;
+  showSection(0);
+}
+
+// ============ 導覽 ============
+function showSection(idx) {
+  document.querySelectorAll('.section').forEach((s, i) => {
+    s.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('#main-nav button').forEach((b, i) => {
+    b.classList.toggle('active', i === idx);
+  });
+  currentSection = idx;
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateProgress() {
+  const pct = ((currentSection + 1) / totalSections) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = `學習進度：第 ${currentSection + 1} / ${totalSections} 關`;
+}
+
+// ============ 啟動 ============
+initVocab();
+initFill();
+initStories();
+updateProgress();
+</script>
+</body>
+</html>

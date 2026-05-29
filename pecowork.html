@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>運動家的風度 · 互動練習</title>
+<style>
+:root {
+  --navy:#1B3A6B; --teal:#0D7377; --orange:#D4660A;
+  --green:#1E6F3E; --purple:#5C2D91; --yellow:#F6B93B;
+  --red:#C53030; --white:#FFFFFF; --light:#F4F7FB;
+  --mid:#4A5568; --lgray:#E2E8F0;
+  --lteal:#DCF0EF; --lor:#FDEBD8; --lgr:#D8EEE0; --lpur:#EBE0F5;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Microsoft JhengHei','Noto Sans TC',sans-serif;background:var(--light);min-height:100vh;color:#1A1A2E;}
+
+/* ── HEADER ── */
+header{background:var(--navy);padding:14px 22px;display:flex;align-items:center;
+  justify-content:space-between;box-shadow:0 3px 12px rgba(0,0,0,.3);
+  position:sticky;top:0;z-index:100;}
+header h1{color:#fff;font-size:1.2rem;font-weight:900;}
+header h1 span{color:var(--yellow);}
+#star-bar{display:flex;gap:5px;}
+#star-bar .s{font-size:1.5rem;filter:grayscale(1) opacity(.35);transition:.3s;}
+#star-bar .s.lit{filter:none;animation:pop .4s ease;}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.6)}100%{transform:scale(1)}}
+
+/* ── PROGRESS ── */
+#progress-wrap{background:#fff;border-bottom:2px solid var(--lgray);padding:8px 22px;}
+#stage-labels{display:flex;margin-bottom:7px;}
+.stage-label{flex:1;text-align:center;font-size:.72rem;font-weight:700;color:var(--mid);
+  padding:4px 0;border-radius:20px;transition:.25s;}
+.stage-label.active{background:var(--navy);color:#fff;}
+.stage-label.done{background:var(--teal);color:#fff;}
+#prog-bar-bg{height:7px;background:var(--lgray);border-radius:4px;overflow:hidden;}
+#prog-bar{height:100%;background:linear-gradient(90deg,var(--teal),var(--yellow));
+  width:0%;transition:width .5s ease;border-radius:4px;}
+
+/* ── MAIN ── */
+main{max-width:880px;margin:0 auto;padding:24px 14px 60px;}
+.section{display:none;}
+.section.active{display:block;animation:fadeIn .35s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ── SECTION WRAPPER ── */
+.sec-head{display:flex;align-items:center;gap:14px;background:var(--navy);color:#fff;
+  border-radius:16px 16px 0 0;padding:16px 20px;}
+.sec-num{width:42px;height:42px;border-radius:50%;background:var(--yellow);
+  color:var(--navy);font-weight:900;font-size:1.2rem;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sec-head h2{font-size:1.25rem;font-weight:900;}
+.sec-head p{font-size:.82rem;opacity:.8;margin-top:2px;}
+.sec-body{background:#fff;border-radius:0 0 16px 16px;padding:24px 20px;
+  box-shadow:0 4px 18px rgba(0,0,0,.08);margin-bottom:24px;}
+.score-mini{display:flex;justify-content:flex-end;gap:8px;margin-bottom:14px;
+  font-size:.82rem;color:var(--mid);font-weight:600;}
+.score-mini span{background:var(--lgray);padding:3px 12px;border-radius:20px;}
+
+/* ── INTRO ── */
+#intro-screen{text-align:center;}
+.hero-badge{width:120px;height:120px;border-radius:50%;background:var(--navy);
+  display:flex;align-items:center;justify-content:center;
+  font-size:3.8rem;margin:0 auto 18px;box-shadow:0 8px 28px rgba(27,58,107,.35);}
+#intro-screen h2{font-size:1.9rem;font-weight:900;color:var(--navy);margin-bottom:8px;}
+#intro-screen p{font-size:1rem;color:var(--mid);line-height:1.8;margin-bottom:24px;}
+.stage-preview{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px;}
+.stage-card{background:#fff;border-radius:14px;padding:18px 12px;
+  box-shadow:0 3px 10px rgba(0,0,0,.08);border-top:5px solid var(--teal);}
+.stage-card:nth-child(2){border-color:var(--orange);}
+.stage-card:nth-child(3){border-color:var(--purple);}
+.stage-card .icon{font-size:2rem;margin-bottom:6px;}
+.stage-card h3{font-size:.88rem;font-weight:700;color:var(--navy);}
+.stage-card p{font-size:.76rem;color:var(--mid);margin-top:3px;}
+
+/* ── SVG ILLUSTRATION CARD ── */
+.illus-card{border-radius:14px;overflow:hidden;margin-bottom:18px;
+  box-shadow:0 2px 10px rgba(0,0,0,.09);}
+.illus-card svg{display:block;width:100%;height:auto;}
+
+/* ── VIRTUE ROW (Stage 1) ── */
+.virtue-row{display:flex;align-items:stretch;gap:0;margin-bottom:10px;
+  border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.09);}
+.virtue-illus{width:100px;flex-shrink:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:4px;padding:12px 8px;}
+.virtue-illus .vi-icon{font-size:2.2rem;line-height:1;}
+.virtue-illus .vi-label{font-size:.68rem;font-weight:700;color:#fff;text-align:center;line-height:1.2;}
+.virtue-chip{flex:1;padding:14px 16px;cursor:pointer;font-size:1rem;font-weight:700;
+  border:2.5px solid transparent;transition:.2s;display:flex;align-items:center;
+  border-left:none;}
+.virtue-chip:hover{filter:brightness(.97);}
+.virtue-chip.sel{outline:3px solid var(--navy);}
+.virtue-chip.correct{border-color:var(--green)!important;background:var(--lgr)!important;pointer-events:none;}
+.virtue-chip.wrong{border-color:var(--red)!important;animation:shake .35s;}
+
+.desc-row{display:flex;align-items:stretch;gap:0;margin-bottom:10px;
+  border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.09);}
+.desc-chip{flex:1;padding:14px 16px;cursor:pointer;font-size:.95rem;font-weight:500;
+  background:#F9FAFB;border:2.5px solid var(--lgray);border-radius:14px;
+  transition:.2s;line-height:1.5;text-align:center;}
+.desc-chip:hover{border-color:var(--mid);background:var(--light);}
+.desc-chip.sel{border-color:var(--navy);background:#EEF2FF;}
+.desc-chip.correct{border-color:var(--green);background:var(--lgr);pointer-events:none;}
+.desc-chip.wrong{border-color:var(--red);background:#FED7D7;animation:shake .35s;}
+
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+.match-columns{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;}
+.col-label{font-size:.75rem;font-weight:700;color:var(--mid);text-align:center;
+  text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+
+/* ── MCQ ── */
+.scenario-wrap{margin-bottom:28px;}
+.q-num{font-size:.75rem;font-weight:700;color:var(--teal);margin-bottom:6px;
+  text-transform:uppercase;letter-spacing:.06em;}
+.q-scene{border-radius:14px;overflow:hidden;margin-bottom:12px;}
+.q-scene svg{display:block;width:100%;height:auto;}
+.q-text{background:var(--light);border-left:5px solid var(--orange);
+  border-radius:0 12px 12px 0;padding:14px 16px;font-size:1rem;
+  line-height:1.7;margin-bottom:12px;font-weight:500;}
+.choices{display:flex;flex-direction:column;gap:9px;}
+.choice{padding:13px 16px;border-radius:12px;cursor:pointer;
+  border:2px solid var(--lgray);background:#fff;font-size:.97rem;
+  line-height:1.5;transition:.2s;font-weight:500;}
+.choice:hover{border-color:var(--navy);background:var(--light);}
+.choice.correct{border-color:var(--green);background:var(--lgr);pointer-events:none;}
+.choice.wrong{border-color:var(--red);background:#FED7D7;pointer-events:none;}
+.choice.dim{opacity:.4;pointer-events:none;}
+.feedback-msg{margin-top:10px;padding:12px 15px;border-radius:10px;
+  font-size:.9rem;font-weight:700;line-height:1.6;display:none;}
+.feedback-msg.ok{background:var(--lgr);color:var(--green);display:block;}
+.feedback-msg.bad{background:#FED7D7;color:var(--red);display:block;}
+
+/* ── FILL BLANKS ── */
+.quote-wrap{margin-bottom:26px;}
+.quote-scene{border-radius:14px;overflow:hidden;margin-bottom:12px;}
+.quote-scene svg{display:block;width:100%;height:auto;}
+.quote-box{background:var(--navy);color:#fff;border-radius:12px;
+  padding:16px 20px;font-size:1.2rem;font-weight:700;
+  letter-spacing:.04em;text-align:center;margin-bottom:12px;line-height:2;}
+.blank{display:inline-block;min-width:60px;border-bottom:3px solid var(--yellow);
+  color:var(--yellow);font-size:1.2rem;text-align:center;padding:0 4px;
+  margin:0 2px;vertical-align:bottom;}
+.blank-options{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-bottom:6px;}
+.blank-btn{padding:9px 20px;border-radius:24px;border:2px solid var(--lgray);
+  background:#fff;font-size:.97rem;font-weight:700;cursor:pointer;
+  transition:.2s;color:var(--navy);}
+.blank-btn:hover{border-color:var(--navy);background:var(--light);}
+.blank-btn.correct{border-color:var(--green);background:var(--lgr);color:var(--green);pointer-events:none;}
+.blank-btn.wrong{border-color:var(--red);background:#FED7D7;color:var(--red);animation:shake .35s;}
+.blank-btn.used{opacity:.35;pointer-events:none;}
+.q-hint{font-size:.82rem;color:var(--mid);text-align:center;margin-top:5px;
+  padding:8px 12px;background:#FFFBEA;border-radius:8px;border-left:3px solid var(--yellow);
+  display:none;}  /* hidden until wrong */
+.q-hint.show{display:block;}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 30px;border-radius:50px;
+  border:none;font-size:1rem;font-weight:700;cursor:pointer;transition:.2s;font-family:inherit;}
+.btn-primary{background:var(--navy);color:#fff;box-shadow:0 4px 14px rgba(27,58,107,.3);}
+.btn-primary:hover{background:#2a5298;transform:translateY(-2px);}
+.btn-next{background:var(--teal);color:#fff;box-shadow:0 4px 14px rgba(13,115,119,.3);}
+.btn-next:hover{background:#0a5c60;transform:translateY(-2px);}
+.btn-wrap{text-align:center;margin-top:20px;}
+
+/* ── RESULT ── */
+#result-screen{text-align:center;}
+.trophy{font-size:5.5rem;margin-bottom:14px;animation:bounce 1s ease infinite alternate;}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+#result-screen h2{font-size:1.85rem;font-weight:900;color:var(--navy);margin-bottom:8px;}
+#result-screen .total{font-size:1rem;color:var(--mid);margin-bottom:22px;}
+.medal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:26px;}
+.medal-card{background:#fff;border-radius:12px;padding:16px 10px;box-shadow:0 3px 10px rgba(0,0,0,.09);}
+.medal-card .m-icon{font-size:2rem;margin-bottom:5px;}
+.medal-card .m-label{font-size:.78rem;color:var(--mid);margin-bottom:3px;}
+.medal-card .m-score{font-size:1.4rem;font-weight:900;color:var(--navy);}
+.summary-box{background:var(--navy);color:#fff;border-radius:14px;
+  padding:20px 22px;text-align:left;margin-bottom:26px;}
+.summary-box h3{font-size:.95rem;color:var(--yellow);margin-bottom:12px;letter-spacing:.04em;}
+.summary-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:.95rem;}
+.sn{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;
+  justify-content:center;font-weight:900;font-size:.82rem;flex-shrink:0;}
+.confetti{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999;overflow:hidden;}
+.cp{position:absolute;width:9px;height:9px;opacity:0;animation:fall linear forwards;}
+@keyframes fall{0%{opacity:1;transform:translateY(-20px) rotate(0deg)}100%{opacity:0;transform:translateY(100vh) rotate(720deg)}}
+
+@media(max-width:600px){
+  .match-columns{grid-template-columns:1fr;}
+  .stage-preview{grid-template-columns:1fr;}
+  .medal-grid{grid-template-columns:1fr;}
+  header h1{font-size:.95rem;}
+  .virtue-illus{width:72px;}
+}
+</style>
+</head>
+<body>
+<div class="confetti" id="confetti"></div>
+
+<!-- HEADER -->
+<header>
+  <h1>🏅 運動家的風度 <span>· 互動練習</span></h1>
+  <div id="star-bar">
+    <div class="s" id="st1">⭐</div>
+    <div class="s" id="st2">⭐</div>
+    <div class="s" id="st3">⭐</div>
+  </div>
+</header>
+
+<!-- PROGRESS -->
+<div id="progress-wrap">
+  <div id="stage-labels">
+    <div class="stage-label" id="lbl0">🏠 開始</div>
+    <div class="stage-label" id="lbl1">🧩 配對</div>
+    <div class="stage-label" id="lbl2">🎯 情境</div>
+    <div class="stage-label" id="lbl3">✍️ 填空</div>
+    <div class="stage-label" id="lbl4">🏆 結果</div>
+  </div>
+  <div id="prog-bar-bg"><div id="prog-bar"></div></div>
+</div>
+
+<main>
+
+<!-- ══ INTRO ══ -->
+<div id="s0" class="section active">
+  <div id="intro-screen">
+    <div class="hero-badge">🏃</div>
+    <h2>運動家的風度</h2>
+    <p>這個練習有 <strong>三個關卡</strong>，幫你記住課文重點！<br>
+      答錯也沒關係，系統會給你提示再試一次！</p>
+    <div class="stage-preview">
+      <div class="stage-card">
+        <div class="icon">🧩</div>
+        <h3>關卡一：配對遊戲</h3>
+        <p>把四大風度和說明配在一起</p>
+      </div>
+      <div class="stage-card">
+        <div class="icon">🎯</div>
+        <h3>關卡二：情境選擇</h3>
+        <p>看圖選出有風度的做法</p>
+      </div>
+      <div class="stage-card">
+        <div class="icon">✍️</div>
+        <h3>關卡三：名句填空</h3>
+        <p>把課文裡的名句補完整</p>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="goTo(1)">開始練習 🚀</button>
+  </div>
+</div>
+
+<!-- ══ STAGE 1 ══ -->
+<div id="s1" class="section">
+  <div class="sec-head">
+    <div class="sec-num">1</div>
+    <div><h2>🧩 配對遊戲</h2>
+    <p>點左邊的「風度」，再點右邊的「說明」，配對看看！</p></div>
+  </div>
+  <div class="sec-body">
+    <div class="score-mini">配對 <span id="m-score">0 / 4</span></div>
+
+    <!-- Stage 1 illustration -->
+    <div class="illus-card">
+      <svg viewBox="0 0 800 160" xmlns="http://www.w3.org/2000/svg">
+        <rect width="800" height="160" fill="#1B3A6B"/>
+        <!-- 4 virtue icons -->
+        <circle cx="100" cy="80" r="52" fill="#0D7377"/>
+        <text x="100" y="68" font-size="34" text-anchor="middle" dominant-baseline="middle">🤝</text>
+        <text x="100" y="105" font-size="13" fill="white" text-anchor="middle" font-weight="bold" font-family="Microsoft JhengHei">公平競爭</text>
+
+        <circle cx="267" cy="80" r="52" fill="#D4660A"/>
+        <text x="267" y="68" font-size="34" text-anchor="middle" dominant-baseline="middle">💪</text>
+        <text x="267" y="105" font-size="13" fill="white" text-anchor="middle" font-weight="bold" font-family="Microsoft JhengHei">輸了不氣餒</text>
+
+        <circle cx="533" cy="80" r="52" fill="#1E6F3E"/>
+        <text x="533" y="68" font-size="34" text-anchor="middle" dominant-baseline="middle">⚖️</text>
+        <text x="533" y="105" font-size="13" fill="white" text-anchor="middle" font-weight="bold" font-family="Microsoft JhengHei">勝敗都開心</text>
+
+        <circle cx="700" cy="80" r="52" fill="#5C2D91"/>
+        <text x="700" y="68" font-size="34" text-anchor="middle" dominant-baseline="middle">🏁</text>
+        <text x="700" y="105" font-size="13" fill="white" text-anchor="middle" font-weight="bold" font-family="Microsoft JhengHei">說到做到</text>
+
+        <!-- arrows between -->
+        <text x="183" y="85" font-size="22" fill="#F6B93B" text-anchor="middle">↔</text>
+        <text x="400" y="85" font-size="22" fill="#F6B93B" text-anchor="middle">↔</text>
+        <text x="617" y="85" font-size="22" fill="#F6B93B" text-anchor="middle">↔</text>
+      </svg>
+    </div>
+
+    <div class="match-columns">
+      <div>
+        <div class="col-label">👈 風度名稱</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.09);">
+            <div style="width:88px;background:#0D7377;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 6px;gap:3px;">
+              <span style="font-size:1.8rem;">🤝</span>
+              <span style="font-size:.62rem;color:white;font-weight:700;text-align:center;line-height:1.2;">公平<br>競爭</span>
+            </div>
+            <div class="virtue-chip" id="ml-1" data-id="1" style="background:#DCF0EF;" onclick="selectLeft(this)">公平競爭</div>
+          </div>
+          <div style="display:flex;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.09);">
+            <div style="width:88px;background:#D4660A;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 6px;gap:3px;">
+              <span style="font-size:1.8rem;">💪</span>
+              <span style="font-size:.62rem;color:white;font-weight:700;text-align:center;line-height:1.2;">輸了<br>不氣餒</span>
+            </div>
+            <div class="virtue-chip" id="ml-2" data-id="2" style="background:#FDEBD8;" onclick="selectLeft(this)">輸了不氣餒</div>
+          </div>
+          <div style="display:flex;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.09);">
+            <div style="width:88px;background:#1E6F3E;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 6px;gap:3px;">
+              <span style="font-size:1.8rem;">⚖️</span>
+              <span style="font-size:.62rem;color:white;font-weight:700;text-align:center;line-height:1.2;">勝敗<br>都開心</span>
+            </div>
+            <div class="virtue-chip" id="ml-3" data-id="3" style="background:#D8EEE0;" onclick="selectLeft(this)">勝敗都開心</div>
+          </div>
+          <div style="display:flex;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.09);">
+            <div style="width:88px;background:#5C2D91;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 6px;gap:3px;">
+              <span style="font-size:1.8rem;">🏁</span>
+              <span style="font-size:.62rem;color:white;font-weight:700;text-align:center;line-height:1.2;">說到<br>做到</span>
+            </div>
+            <div class="virtue-chip" id="ml-4" data-id="4" style="background:#EBE0F5;" onclick="selectLeft(this)">說到做到</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="col-label">👉 意思說明</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="desc-chip" id="mr-B" data-id="2" onclick="selectRight(this)">輸了不怪別人，<br>反省自己，再努力</div>
+          <div class="desc-chip" id="mr-D" data-id="4" onclick="selectRight(this)">答應的事一定完成，<br>不半途而廢</div>
+          <div class="desc-chip" id="mr-A" data-id="1" onclick="selectRight(this)">遵守規則，不作弊，<br>光明取勝</div>
+          <div class="desc-chip" id="mr-C" data-id="3" onclick="selectRight(this)">贏了高興，輸了也能<br>找到收穫，不鬧脾氣</div>
+        </div>
+      </div>
+    </div>
+    <div class="btn-wrap">
+      <button class="btn btn-next" id="btn-to-s2" style="display:none" onclick="goTo(2)">下一關 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ STAGE 2 ══ -->
+<div id="s2" class="section">
+  <div class="sec-head">
+    <div class="sec-num">2</div>
+    <div><h2>🎯 情境選擇</h2>
+    <p>看圖想一想，有「運動家風度」的人會怎麼做？</p></div>
+  </div>
+  <div class="sec-body">
+    <div class="score-mini">得分 <span id="q-score">0 / 4</span></div>
+
+    <!-- Q1 -->
+    <div class="scenario-wrap" id="q1w">
+      <div class="q-num">第 1 題</div>
+      <div class="q-scene">
+        <svg viewBox="0 0 800 180" xmlns="http://www.w3.org/2000/svg">
+          <rect width="800" height="180" fill="#FFF3E0"/>
+          <!-- track -->
+          <rect x="0" y="130" width="800" height="50" fill="#E8D5B0"/>
+          <rect x="0" y="125" width="800" height="8" fill="#D4660A"/>
+          <!-- lane lines -->
+          <line x1="0" y1="155" x2="800" y2="155" stroke="white" stroke-width="2" stroke-dasharray="20,15"/>
+          <!-- Winner (left, ahead) -->
+          <text x="220" y="125" font-size="70" text-anchor="middle">🏃</text>
+          <text x="220" y="167" font-size="14" fill="#1B3A6B" text-anchor="middle" font-weight="bold" font-family="Microsoft JhengHei">小明（第1名）</text>
+          <!-- Loser (right, behind) -->
+          <text x="500" y="125" font-size="70" text-anchor="middle">🏃</text>
+          <text x="500" y="167" font-size="14" fill="#D4660A" text-anchor="middle" font-weight="bold" font-family="Microsoft JhengHei">你（第2名）</text>
+          <!-- Finish line ahead -->
+          <rect x="80" y="90" width="12" height="85" fill="#333"/>
+          <rect x="80" y="90" width="60" height="14" fill="#FF5252"/>
+          <text x="110" y="80" font-size="13" fill="#333" text-anchor="middle" font-family="Microsoft JhengHei">終點</text>
+          <!-- Question bubble -->
+          <rect x="550" y="15" width="230" height="70" rx="12" fill="#1B3A6B"/>
+          <polygon points="620,85 640,85 630,100" fill="#1B3A6B"/>
+          <text x="665" y="45" font-size="14" fill="white" text-anchor="middle" font-family="Microsoft JhengHei">你跑步比賽輸了，</text>
+          <text x="665" y="68" font-size="14" fill="#F6B93B" text-anchor="middle" font-weight="bold" font-family="Microsoft JhengHei">你會怎麼做？</text>
+        </svg>
+      </div>
+      <div class="q-text">跑步比賽結束，你拿到第 2 名，輸給了小明。你會怎麼辦？</div>
+      <div class="choices">
+        <div class="choice" onclick="answer(this,1,false)">😤 生氣地說：「裁判一定不公平！」</div>
+        <div class="choice" onclick="answer(this,1,true)">👏 恭喜小明，下次更努力練習！</div>
+        <div class="choice" onclick="answer(this,1,false)">😠 說小明一定是偷跑的！</div>
+      </div>
+      <div class="feedback-msg" id="fb1"></div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="scenario-wrap" id="q2w">
+      <div class="q-num">第 2 題</div>
+      <div class="q-scene">
+        <svg viewBox="0 0 800 180" xmlns="http://www.w3.org/2000/svg">
+          <rect width="800" height="180" fill="#E8F5E9"/>
+          <!-- field -->
+          <rect x="0" y="140" width="800" height="40" fill="#4CAF50" opacity=".4"/>
+          <ellipse cx="400" cy="140" rx="120" ry="22" fill="none" stroke="white" stroke-width="2"/>
+          <!-- ball -->
+          <text x="390" y="148" font-size="30" text-anchor="middle">⚽</text>
+          <!-- players -->
+          <text x="250" y="135" font-size="64" text-anchor="middle">🧍</text>
+          <text x="250" y="170" font-size="12" fill="#1B3A6B" text-anchor="middle" font-weight="bold" font-family="Microsoft JhengHei">對手（犯規）</text>
+          <text x="550" y="135" font-size="64" text-anchor="middle">🧍</text>
+          <text x="550" y="170" font-size="12" fill="#D4660A" text-anchor="middle" font-weight="bold" font-family="Microsoft JhengHei">你</text>
+          <!-- referee looking away -->
+          <text x="720" y="115" font-size="50" text-anchor="middle">🧑‍⚖️</text>
+          <text x="720" y="158" font-size="11" fill="#555" text-anchor="middle" font-family="Microsoft JhengHei">裁判沒看到</text>
+          <!-- eye cross -->
+          <line x1="695" y1="80" x2="745" y2="100" stroke="#E53E3E" stroke-width="3"/>
+          <line x1="745" y1="80" x2="695" y2="100" stroke="#E53E3E" stroke-width="3"/>
+          <!-- Question bubble -->
+          <rect x="30" y="12" width="250" height="70" rx="12" fill="#1B3A6B"/>
+          <polygon points="140,82 160,82 150,97" fill="#1B3A6B"/>
+          <text x="155" y="42" font-size="14" fill="white" text-anchor="middle" font-family="Microsoft JhengHei">對手犯規，裁判沒看到，</text>
+          <text x="155" y="66" font-size="14" fill="#F6B93B" text-anchor="middle" font-weight="bold" font-family="Microsoft JhengHei">你會怎麼做？</text>
+        </svg>
+      </div>
+      <div class="q-text">足球比賽中，對手犯規了，但裁判沒有看到。你可以趁機得分。你會？</div>
+      <div class="choices">
+        <div class="choice" onclick="answer(this,2,false)">😏 當然趁機進攻！反正沒人知道。</div>
+        <div class="choice" onclick="answer(this,2,true)">🙋 請裁判確認，不用不公平的方式得分。</div>
+        <div class="choice" onclick="answer(this,2,false)">🤐 先進攻再說，之後再解釋。</div>
+      </div>
+      <div class="feedback-msg" id="fb2"></div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="scenario-wrap" id="q3w">
+      <div class="q-num">第 3 題</div>
+      <div class="q-scene">
+        <svg viewBox="0 0 800 180" xmlns="http://www.w3.org/2000/svg">
+          <rect width="800" height="180" fill="#E3F2FD"/>
+          <!-- pool water -->
+          <rect x="0" y="115" width="800" height="65" fill="#1976D2" opacity=".25"/>
+          <path d="M0 115 Q100 105 200 115 Q300 125 400 115 Q500 105 600 115 Q700 125 800 115" fill="none" stroke="#1976D2" stroke-width="2" opacity=".5"/>
+          <!-- lane ropes -->
+          <line x1="0" y1="100" x2="800" y2="100" stroke="#FF9800" stroke-width="3" stroke-dasharray="8,6"/>
+          <line x1="0" y1="160" x2="800" y2="160" stroke="#FF9800" stroke-width="3" stroke-dasharray="8,6"/>
+          <!-- winner at finish (left) -->
+          <text x="90" y="112" font-size="64" text-anchor="middle">🏊</text>
+          <text x="90" y="170" font-size="12" fill="#1B3A6B" text-anchor="middle" font-weight="bold" font-family="Microsoft JhengHei">第1名（已到終點）</text>
+          <!-- you far behind (right) -->
+          <text x="600" y="112" font-size="64" text-anchor="middle">🏊</text>
+          <text x="600" y="170" font-size="12" fill="#D4660A" text-anchor="middle" font-weight="bold" font-family="Microsoft JhengHei">你（落後很多）</text>
+          <!-- finish line left -->
+          <rect x="40" y="85" width="8" height="70" fill="#333"/>
+          <rect x="40" y="85" width="50" height="12" fill="#FF5252"/>
+          <text x="65" y="75" font-size="11" fill="#333" text-anchor="middle" font-family="Microsoft JhengHei">終點</text>
+          <!-- Question bubble -->
+          <rect x="530" y="8" width="248" height="72" rx="12" fill="#1B3A6B"/>
+          <polygon points="600,80 620,80 610,95" fill="#1B3A6B"/>
+          <text x="654" y="38" font-size="14" fill="white" text-anchor="middle" font-family="Microsoft JhengHei">你游泳比賽落後很多，</text>
+          <text x="654" y="60" font-size="14" fill="white" text-anchor="middle" font-family="Microsoft JhengHei">已經</text>
+          <text x="710" y="60" font-size="14" fill="#F6B93B" font-weight="bold" text-anchor="middle" font-family="Microsoft JhengHei">不可能得獎</text>
+          <text x="654" y="82" font-size="14" fill="#F6B93B" font-weight="bold" text-anchor="middle" font-family="Microsoft JhengHei">你會繼續游嗎？</text>
+        </svg>
+      </div>
+      <div class="q-text">游泳比賽你落後很多，已經沒有機會得獎了。你會？</div>
+      <div class="choices">
+        <div class="choice" onclick="answer(this,3,false)">🛑 直接停下來，反正得不了獎，游完也沒用。</div>
+        <div class="choice" onclick="answer(this,3,false)">😮‍💨 大聲抱怨游泳太累了。</div>
+        <div class="choice" onclick="answer(this,3,true)">💪 繼續努力游完全程！有參與就有意義！</div>
+      </div>
+      <div class="feedback-msg" id="fb3"></div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="scenario-wrap" id="q4w">
+      <div class="q-num">第 4 題</div>
+      <div class="q-scene">
+        <svg viewBox="0 0 800 180" xmlns="http://www.w3.org/2000/svg">
+          <rect width="800" height="180" fill="#F3E5F5"/>
+          <!-- court -->
+          <rect x="50" y="110" width="700" height="60" fill="#8BC34A" opacity=".35"/>
+          <line x1="400" y1="100" x2="400" y2="175" stroke="#333" stroke-width="3"/>
+          <!-- net -->
+          <rect x="390" y="100" width="20" height="75" fill="#888" opacity=".5"/>
+          <!-- winner left with trophy -->
+          <text x="200" y="110" font-size="64" text-anchor="middle">🏃</text>
+          <text x="200" y="168" font-size="12" fill="#1B3A6B" text-anchor="middle" font-weight="bold" font-family="Microsoft JhengHei">你（贏了！）</text>
+          <text x="148" y="82" font-size="32" text-anchor="middle">🏆</text>
+          <!-- loser right, sad -->
+          <text x="600" y="110" font-size="64" text-anchor="middle">🧍</text>
+          <text x="600" y="168" font-size="12" fill="#888" text-anchor="middle" font-weight="bold" font-family="Microsoft JhengHei">對手（輸了）</text>
+          <!-- ball -->
+          <text x="400" y="145" font-size="22" text-anchor="middle">🎾</text>
+          <!-- Question bubble -->
+          <rect x="460" y="8" width="310" height="70" rx="12" fill="#1B3A6B"/>
+          <polygon points="520,78 540,78 530,93" fill="#1B3A6B"/>
+          <text x="615" y="38" font-size="14" fill="white" text-anchor="middle" font-family="Microsoft JhengHei">網球比賽你贏了，</text>
+          <text x="615" y="60" font-size="14" fill="white" text-anchor="middle" font-family="Microsoft JhengHei">對手走過來，你會？</text>
+        </svg>
+      </div>
+      <div class="q-text">網球比賽你贏了！對手走向你，你會？</div>
+      <div class="choices">
+        <div class="choice" onclick="answer(this,4,false)">😶 轉身離開，不理他。</div>
+        <div class="choice" onclick="answer(this,4,false)">😂 嘲笑他輸得很慘。</div>
+        <div class="choice" onclick="answer(this,4,true)">🤝 隔著球網和對手握手，謝謝他的比賽！</div>
+      </div>
+      <div class="feedback-msg" id="fb4"></div>
+    </div>
+
+    <div class="btn-wrap">
+      <button class="btn btn-next" id="btn-to-s3" style="display:none" onclick="goTo(3)">下一關 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ STAGE 3 ══ -->
+<div id="s3" class="section">
+  <div class="sec-head">
+    <div class="sec-num">3</div>
+    <div><h2>✍️ 名句填空</h2>
+    <p>點下方的字詞，把名句補完整！答錯才會出現提示喔。</p></div>
+  </div>
+  <div class="sec-body">
+    <div class="score-mini">得分 <span id="f-score">0 / 8</span></div>
+
+    <!-- F1 -->
+    <div class="quote-wrap" id="f1-wrap">
+      <div class="q-num">名句 1</div>
+      <div class="quote-scene">
+        <svg viewBox="0 0 800 150" xmlns="http://www.w3.org/2000/svg">
+          <rect width="800" height="150" fill="#DCF0EF"/>
+          <!-- body figure -->
+          <circle cx="200" cy="55" r="28" fill="#0D7377"/>
+          <text x="200" y="65" font-size="24" text-anchor="middle" fill="white">💪</text>
+          <rect x="185" y="83" width="30" height="45" rx="6" fill="#0D7377"/>
+          <rect x="170" y="88" width="16" height="32" rx="6" fill="#0D7377"/>
+          <rect x="214" y="88" width="16" height="32" rx="6" fill="#0D7377"/>
+          <rect x="185" y="128" width="12" height="18" rx="4" fill="#0D7377"/>
+          <rect x="203" y="128" width="12" height="18" rx="4" fill="#0D7377"/>
+          <text x="200" y="18" font-size="13" fill="#0D7377" text-anchor="middle" font-weight="bold" font-family="Microsoft JhengHei">健全的身體</text>
+          <!-- arrow -->
+          <path d="M240 80 Q320 60 360 75" stroke="#F6B93B" stroke-width="3" fill="none" marker-end="url(#arr)"/>
+          <defs>
+            <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 z" fill="#F6B93B"/>
+            </marker>
+          </defs>
+          <!-- brain/mind figure -->
+          <circle cx="450" cy="55" r="28" fill="#5C2D91"/>
+          <text x="450" y="65" font-size="24" text-anchor="middle">🧠</text>
+          <rect x="435" y="83" width="30" height="45" rx="6" fill="#5C2D91"/>
+          <rect x="420" y="88" width="16" height="32" rx="6" fill="#5C2D91"/>
+          <rect x="449" y="88" width="16" height="32" rx="6" fill="#5C2D91"/>
+          <rect x="435" y="128" width="12" height="18" rx="4" fill="#5C2D91"/>
+          <rect x="453" y="128" width="12" height="18" rx="4" fill="#5C2D91"/>
+          <text x="450" y="18" font-size="13" fill="#5C2D91" text-anchor="middle" font-weight="bold" font-family="Microsoft JhengHei">健全的心靈</text>
+          <!-- text explanation -->
+          <rect x="550" y="30" width="220" height="90" rx="12" fill="#1B3A6B"/>
+          <text x="660" y="58" font-size="14" fill="white" text-anchor="middle" font-family="Microsoft JhengHei">身體健康，</text>
+          <text x="660" y="80" font-size="14" fill="white" text-anchor="middle" font-family="Microsoft JhengHei">心靈才會健康！</text>
+          <text x="660" y="106" font-size="13" fill="#F6B93B" text-anchor="middle" font-weight="bold" font-family="Microsoft JhengHei">古希臘人的智慧</text>
+        </svg>
+      </div>
+      <div class="quote-box">
+        健全的<span class="blank" id="b1a">＿＿</span>，寓於健全的<span class="blank" id="b1b">＿＿</span>。
+      </div>
+      <div class="blank-options">
+        <button class="blank-btn" data-q="1" data-val="身體" onclick="fillBlank(this,1)">身體</button>
+        <button class="blank-btn" data-q="1" data-val="心靈" onclick="fillBlank(this,1)">心靈</button>
+        <button class="blank-btn" data-q="1" data-val="規則" onclick="fillBlank(this,1)">規則</button>
+        <button class="blank-btn" data-q="1" data-val="運動" onclick="fillBlank(this,1)">運動</button>
+      </div>
+      <div class="q-hint" id="hint1">💡 提示：「寓於」是「存在於」的意思。心靈健康是放在（寓於）哪裡的？放在健康的___裡！</div>
+    </div>
+
+    <!-- F2 -->
+    <div class="quote-wrap" id="f2-wrap">
+      <div class="q-num">名句 2</div>
+      <div class="quote-scene">
+        <svg viewBox="0 0 800 150" xmlns="http://www.w3.org/2000/svg">
+          <rect width="800" height="150" fill="#D8EEE0"/>
+          <!-- left: win -->
+          <rect x="40" y="20" width="310" height="110" rx="14" fill="#1E6F3E" opacity=".15"/>
+          <text x="100" y="92" font-size="64" text-anchor="middle">🥇</text>
+          <text x="215" y="80" font-size="44" text-anchor="middle">😄</text>
+          <text x="160" y="130" font-size="14" fill="#1E6F3E" text-anchor="middle" font-weight="bold" font-family="Microsoft JhengHei">贏了！→ 欣然（開心）</text>
+          <!-- divider -->
+          <line x1="400" y1="15" x2="400" y2="140" stroke="#999" stroke-width="2" stroke-dasharray="6,4"/>
+          <text x="400" y="155" font-size="16" fill="#555" text-anchor="middle" font-family="Microsoft JhengHei"></text>
+          <!-- right: lose -->
+          <rect x="450" y="20" width="310" height="110" rx="14" fill="#D4660A" opacity=".1"/>
+          <text x="510" y="92" font-size="64" text-anchor="middle">🥈</text>
+          <text x="625" y="80" font-size="44" text-anchor="middle">😊</text>
+          <text x="575" y="130" font-size="14" fill="#D4660A" text-anchor="middle" font-weight="bold" font-family="Microsoft JhengHei">輸了！→ 可喜（也很好）</text>
+        </svg>
+      </div>
+      <div class="quote-box">
+        勝固<span class="blank" id="b2a">＿＿</span>，敗亦<span class="blank" id="b2b">＿＿</span>。
+      </div>
+      <div class="blank-options">
+        <button class="blank-btn" data-q="2" data-val="欣然" onclick="fillBlank(this,2)">欣然</button>
+        <button class="blank-btn" data-q="2" data-val="可喜" onclick="fillBlank(this,2)">可喜</button>
+        <button class="blank-btn" data-q="2" data-val="難過" onclick="fillBlank(this,2)">難過</button>
+        <button class="blank-btn" data-q="2" data-val="失望" onclick="fillBlank(this,2)">失望</button>
+      </div>
+      <div class="q-hint" id="hint2">💡 提示：勝＝贏了，用「___然」表示高興；敗＝輸了，用「可___」表示也能接受</div>
+    </div>
+
+    <!-- F3 -->
+    <div class="quote-wrap" id="f3-wrap">
+      <div class="q-num">名句 3</div>
+      <div class="quote-scene">
+        <svg viewBox="0 0 800 150" xmlns="http://www.w3.org/2000/svg">
+          <rect width="800" height="150" fill="#FFF3E0"/>
+          <!-- X marks (wrong things not to do) -->
+          <rect x="40" y="20" width="220" height="110" rx="14" fill="#FED7D7"/>
+          <text x="100" y="88" font-size="56" text-anchor="middle">😤</text>
+          <text x="185" y="80" font-size="36" text-anchor="middle">☁️</text>
+          <line x1="50" y1="30" x2="250" y2="120" stroke="#E53E3E" stroke-width="4"/>
+          <line x1="250" y1="30" x2="50" y2="120" stroke="#E53E3E" stroke-width="4"/>
+          <text x="150" y="140" font-size="12" fill="#C53030" text-anchor="middle" font-weight="bold" font-family="Microsoft JhengHei">❌ 怨天（怪老天）</text>
+
+          <rect x="290" y="20" width="220" height="110" rx="14" fill="#FED7D7"/>
+          <text x="350" y="88" font-size="56" text-anchor="middle">😡</text>
+          <text x="435" y="80" font-size="36" text-anchor="middle">👤</text>
+          <line x1="300" y1="30" x2="500" y2="120" stroke="#E53E3E" stroke-width="4"/>
+          <line x1="500" y1="30" x2="300" y2="120" stroke="#E53E3E" stroke-width="4"/>
+          <text x="400" y="140" font-size="12" fill="#C53030" text-anchor="middle" font-weight="bold" font-family="Microsoft JhengHei">❌ 尤人（怪別人）</text>
+
+          <!-- correct: point to self -->
+          <rect x="540" y="20" width="220" height="110" rx="14" fill="#D8EEE0"/>
+          <text x="600" y="88" font-size="56" text-anchor="middle">🧘</text>
+          <text x="685" y="80" font-size="36" text-anchor="middle">👉</text>
+          <text x="600" y="38" font-size="28" text-anchor="middle">✅</text>
+          <text x="650" y="140" font-size="12" fill="#1E6F3E" text-anchor="middle" font-weight="bold" font-family="Microsoft JhengHei">✅ 反省自己才對！</text>
+        </svg>
+      </div>
+      <div class="quote-box">
+        君子不<span class="blank" id="b3a">＿</span>天，不<span class="blank" id="b3b">＿</span>人。
+      </div>
+      <div class="blank-options">
+        <button class="blank-btn" data-q="3" data-val="怨" onclick="fillBlank(this,3)">怨</button>
+        <button class="blank-btn" data-q="3" data-val="尤" onclick="fillBlank(this,3)">尤</button>
+        <button class="blank-btn" data-q="3" data-val="罵" onclick="fillBlank(this,3)">罵</button>
+        <button class="blank-btn" data-q="3" data-val="怪" onclick="fillBlank(this,3)">怪</button>
+      </div>
+      <div class="q-hint" id="hint3">💡 提示：「怨」是埋怨，「尤」是責怪——君子輸了，不埋_天，不責_人</div>
+    </div>
+
+    <!-- F4 -->
+    <div class="quote-wrap" id="f4-wrap">
+      <div class="q-num">名句 4</div>
+      <div class="quote-scene">
+        <svg viewBox="0 0 800 150" xmlns="http://www.w3.org/2000/svg">
+          <rect width="800" height="150" fill="#EBE0F5"/>
+          <!-- speech bubble = 言必信 -->
+          <rect x="30" y="20" width="330" height="100" rx="14" fill="#5C2D91" opacity=".15"/>
+          <text x="80" y="85" font-size="56" text-anchor="middle">💬</text>
+          <text x="200" y="60" font-size="15" fill="#5C2D91" text-anchor="middle" font-weight="bold" font-family="Microsoft JhengHei">「我會做到！」</text>
+          <text x="180" y="82" font-size="42" text-anchor="middle">✅</text>
+          <text x="180" y="128" font-size="13" fill="#5C2D91" text-anchor="middle" font-weight="bold" font-family="Microsoft JhengHei">言必信 → 說話算數</text>
+
+          <!-- arrow -->
+          <path d="M375 75 L425 75" stroke="#F6B93B" stroke-width="3" marker-end="url(#arr2)"/>
+          <defs>
+            <marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 z" fill="#F6B93B"/>
+            </marker>
+          </defs>
+
+          <!-- action = 行必果 -->
+          <rect x="440" y="20" width="330" height="100" rx="14" fill="#1B3A6B" opacity=".12"/>
+          <text x="520" y="85" font-size="56" text-anchor="middle">🏁</text>
+          <text x="635" y="65" font-size="36" text-anchor="middle">🏃</text>
+          <text x="635" y="100" font-size="16" text-anchor="middle">✅</text>
+          <text x="620" y="128" font-size="13" fill="#1B3A6B" text-anchor="middle" font-weight="bold" font-family="Microsoft JhengHei">行必果 → 做事到底</text>
+        </svg>
+      </div>
+      <div class="quote-box">
+        言必<span class="blank" id="b4a">＿</span>，行必<span class="blank" id="b4b">＿</span>。
+      </div>
+      <div class="blank-options">
+        <button class="blank-btn" data-q="4" data-val="信" onclick="fillBlank(this,4)">信</button>
+        <button class="blank-btn" data-q="4" data-val="果" onclick="fillBlank(this,4)">果</button>
+        <button class="blank-btn" data-q="4" data-val="真" onclick="fillBlank(this,4)">真</button>
+        <button class="blank-btn" data-q="4" data-val="善" onclick="fillBlank(this,4)">善</button>
+      </div>
+      <div class="q-hint" id="hint4">💡 提示：說話有「信」用；做事有結「果」——答應的事要做到底</div>
+    </div>
+
+    <div class="btn-wrap">
+      <button class="btn btn-next" id="btn-to-result" style="display:none" onclick="showResult()">看看我的成績 🏆</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RESULT ══ -->
+<div id="s4" class="section">
+  <div id="result-screen">
+    <div class="trophy" id="result-trophy">🏆</div>
+    <h2 id="result-title"></h2>
+    <p class="total" id="result-total"></p>
+    <div class="medal-grid">
+      <div class="medal-card"><div class="m-icon">🧩</div><div class="m-label">配對遊戲</div><div class="m-score" id="r-m">0/4</div></div>
+      <div class="medal-card"><div class="m-icon">🎯</div><div class="m-label">情境選擇</div><div class="m-score" id="r-q">0/4</div></div>
+      <div class="medal-card"><div class="m-icon">✍️</div><div class="m-label">名句填空</div><div class="m-score" id="r-f">0/8</div></div>
+    </div>
+    <div class="summary-box">
+      <h3>📚 四大風度總複習</h3>
+      <div class="summary-row"><span class="sn" style="background:#0D7377;color:#fff">1</span><span>🤝 <strong>公平競爭</strong>　遵守規則，不作弊，光明取勝</span></div>
+      <div class="summary-row"><span class="sn" style="background:#D4660A;color:#fff">2</span><span>💪 <strong>輸了不氣餒</strong>　君子不怨天，不尤人</span></div>
+      <div class="summary-row"><span class="sn" style="background:#1E6F3E;color:#fff">3</span><span>⚖️ <strong>勝敗都開心</strong>　勝固欣然，敗亦可喜</span></div>
+      <div class="summary-row"><span class="sn" style="background:#F6B93B;color:#1B3A6B">4</span><span>🏁 <strong>說到做到</strong>　言必信，行必果</span></div>
+    </div>
+    <button class="btn btn-primary" onclick="restartAll()">再玩一次 🔄</button>
+  </div>
+</div>
+
+</main>
+
+<script>
+/* ─── STATE ─── */
+let matchScore=0, qScore=0, fillScore=0;
+let selectedLeft=null;
+let qAnswered=[false,false,false,false];
+let qWrong=[0,0,0,0]; // wrong attempts per MCQ question
+let fillState={
+  1:{answers:['心靈','身體'],filled:[],blanks:['b1a','b1b']},
+  2:{answers:['欣然','可喜'],filled:[],blanks:['b2a','b2b']},
+  3:{answers:['怨','尤'],    filled:[],blanks:['b3a','b3b']},
+  4:{answers:['信','果'],    filled:[],blanks:['b4a','b4b']},
+};
+let fillWrong={1:0,2:0,3:0,4:0};
+
+/* ─── NAV ─── */
+function goTo(n){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s'+n).classList.add('active');
+  document.getElementById('prog-bar').style.width=[0,25,50,75,100][n]+'%';
+  document.querySelectorAll('.stage-label').forEach((l,i)=>{
+    l.classList.remove('active','done');
+    if(i===n) l.classList.add('active');
+    if(i<n)   l.classList.add('done');
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ─── STAGE 1 MATCHING ─── */
+function selectLeft(el){
+  if(el.classList.contains('correct')) return;
+  document.querySelectorAll('.virtue-chip').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  selectedLeft=el;
+}
+function selectRight(el){
+  if(!selectedLeft||el.classList.contains('correct')) return;
+  const lid=parseInt(selectedLeft.dataset.id), rid=parseInt(el.dataset.id);
+  if(lid===rid){
+    selectedLeft.classList.remove('sel');
+    selectedLeft.classList.add('correct');
+    el.classList.add('correct');
+    matchScore++;
+    document.getElementById('m-score').textContent=matchScore+' / 4';
+    selectedLeft=null;
+    if(matchScore===4){ unlockStar(1); setTimeout(()=>document.getElementById('btn-to-s2').style.display='inline-flex',400); }
+  } else {
+    el.classList.add('wrong'); selectedLeft.classList.add('wrong'); selectedLeft.classList.remove('sel');
+    setTimeout(()=>{ el.classList.remove('wrong'); if(selectedLeft) selectedLeft.classList.remove('wrong'); selectedLeft=null; },700);
+  }
+}
+
+/* ─── STAGE 2 MCQ ─── */
+const fb={
+  1:{ ok:'✅ 正確！這就是「服輸的精神」——輸了不氣餒，恭喜對手，下次更努力！',
+      bad:'❌ 再想想～有風度的人輸了不會怪別人。「君子不怨天，不尤人」。' },
+  2:{ ok:'✅ 正確！這就是「公平競爭」——不用不光明的方式取勝，才是真正的君子！',
+      bad:'❌ 再想想～就算裁判沒看到，犯規還是犯規。有風度的人不取巧。' },
+  3:{ ok:'✅ 正確！這就是「說到做到」——就算落後，也要跑完全程，貫徹始終！',
+      bad:'❌ 再想想～有風度的運動家會堅持到底。「言必信，行必果」！' },
+  4:{ ok:'✅ 正確！隔網握手是有風度的表現——「勝固欣然」，也要尊重對手！',
+      bad:'❌ 再想想～贏了之後更要有風度，謝謝對手才是「運動家的風度」！' },
+};
+
+function answer(el,qNum,isCorrect){
+  if(qAnswered[qNum-1]) return;
+  const choices=el.parentElement.querySelectorAll('.choice');
+  const fbEl=document.getElementById('fb'+qNum);
+  if(isCorrect){
+    qAnswered[qNum-1]=true;
+    el.classList.add('correct');
+    choices.forEach(c=>{ if(c!==el) c.classList.add('dim'); });
+    fbEl.className='feedback-msg ok'; fbEl.textContent=fb[qNum].ok;
+    qScore++;
+    document.getElementById('q-score').textContent=qScore+' / 4';
+    if(qAnswered.every(Boolean)){ if(qScore>=3) unlockStar(2); setTimeout(()=>document.getElementById('btn-to-s3').style.display='inline-flex',500); }
+  } else {
+    qWrong[qNum-1]++;
+    el.classList.add('wrong');
+    setTimeout(()=>el.classList.remove('wrong'),700);
+    // Show hint/explanation only after wrong attempt
+    fbEl.className='feedback-msg bad'; fbEl.textContent=fb[qNum].bad;
+  }
+}
+
+/* ─── STAGE 3 FILL BLANKS ─── */
+function fillBlank(btn,qNum){
+  const val=btn.dataset.val, st=fillState[qNum];
+  if(st.filled.length>=st.answers.length) return;
+  const idx=st.filled.length, expected=st.answers[idx];
+  if(val===expected){
+    st.filled.push(val);
+    const blankEl=document.getElementById(st.blanks[idx]);
+    blankEl.textContent=val; blankEl.style.color='#1E6F3E'; blankEl.style.borderColor='#1E6F3E';
+    btn.classList.add('correct');
+    fillScore++;
+    document.getElementById('f-score').textContent=fillScore+' / 8';
+    if(st.filled.length===st.answers.length && fillScore===8){
+      if(fillScore>=6) unlockStar(3);
+      setTimeout(()=>document.getElementById('btn-to-result').style.display='inline-flex',500);
+    } else if(fillScore===8){
+      if(fillScore>=6) unlockStar(3);
+      setTimeout(()=>document.getElementById('btn-to-result').style.display='inline-flex',500);
+    }
+  } else {
+    fillWrong[qNum]++;
+    btn.classList.add('wrong');
+    setTimeout(()=>btn.classList.remove('wrong'),600);
+    // Show hint only after a wrong attempt
+    document.getElementById('hint'+qNum).classList.add('show');
+  }
+  checkFillDone();
+}
+
+function checkFillDone(){
+  const done=Object.values(fillState).every(s=>s.filled.length===s.answers.length);
+  if(done){
+    if(fillScore>=6) unlockStar(3);
+    setTimeout(()=>document.getElementById('btn-to-result').style.display='inline-flex',500);
+  }
+}
+
+/* ─── STARS ─── */
+function unlockStar(n){
+  const el=document.getElementById('st'+n);
+  el.classList.add('lit');
+}
+
+/* ─── RESULT ─── */
+function showResult(){
+  const total=matchScore+qScore+fillScore, max=16;
+  document.getElementById('r-m').textContent=matchScore+'/4';
+  document.getElementById('r-q').textContent=qScore+'/4';
+  document.getElementById('r-f').textContent=fillScore+'/8';
+  document.getElementById('result-total').textContent='總得分：'+total+' / '+max+' 分';
+  let title,trophy;
+  if(total>=13){ title='太厲害了！你真是運動家！🎉'; trophy='🥇'; }
+  else if(total>=9){ title='做得很好！繼續加油！😊'; trophy='🥈'; }
+  else { title='沒關係！再複習一下就行！💪'; trophy='🥉'; }
+  document.getElementById('result-title').textContent=title;
+  document.getElementById('result-trophy').textContent=trophy;
+  goTo(4);
+  if(total>=13) launchConfetti();
+}
+
+/* ─── CONFETTI ─── */
+function launchConfetti(){
+  const c=document.getElementById('confetti'), cols=['#F6B93B','#0D7377','#D4660A','#1E6F3E','#5C2D91'];
+  c.innerHTML='';
+  for(let i=0;i<80;i++){
+    const p=document.createElement('div'); p.className='cp';
+    p.style.cssText=`left:${Math.random()*100}%;width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;background:${cols[i%5]};border-radius:${Math.random()>.5?'50%':'2px'};animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*.8}s;`;
+    c.appendChild(p);
+  }
+  setTimeout(()=>c.innerHTML='',4000);
+}
+
+/* ─── RESTART ─── */
+function restartAll(){
+  matchScore=0;qScore=0;fillScore=0;selectedLeft=null;
+  qAnswered=[false,false,false,false];qWrong=[0,0,0,0];
+  fillState={1:{answers:['心靈','身體'],filled:[],blanks:['b1a','b1b']},2:{answers:['欣然','可喜'],filled:[],blanks:['b2a','b2b']},3:{answers:['怨','尤'],filled:[],blanks:['b3a','b3b']},4:{answers:['信','果'],filled:[],blanks:['b4a','b4b']}};
+  fillWrong={1:0,2:0,3:0,4:0};
+  ['st1','st2','st3'].forEach(id=>{ const e=document.getElementById(id); e.classList.remove('lit'); });
+  document.querySelectorAll('.virtue-chip').forEach(c=>c.classList.remove('sel','correct','wrong'));
+  document.querySelectorAll('.desc-chip').forEach(c=>c.classList.remove('sel','correct','wrong'));
+  document.getElementById('m-score').textContent='0 / 4';
+  document.getElementById('btn-to-s2').style.display='none';
+  document.querySelectorAll('.choice').forEach(c=>c.classList.remove('correct','wrong','dim'));
+  document.querySelectorAll('.feedback-msg').forEach(f=>{f.className='feedback-msg';f.textContent='';});
+  document.getElementById('q-score').textContent='0 / 4';
+  document.getElementById('btn-to-s3').style.display='none';
+  ['b1a','b1b','b2a','b2b','b3a','b3b','b4a','b4b'].forEach(id=>{const e=document.getElementById(id);e.textContent='＿＿';e.style.color='';e.style.borderColor='';});
+  document.querySelectorAll('.blank-btn').forEach(b=>b.classList.remove('correct','wrong','used'));
+  document.querySelectorAll('.q-hint').forEach(h=>h.classList.remove('show'));
+  document.getElementById('f-score').textContent='0 / 8';
+  document.getElementById('btn-to-result').style.display='none';
+  goTo(0);
+}
+
+goTo(0);
+</script>
+</body>
+</html>
